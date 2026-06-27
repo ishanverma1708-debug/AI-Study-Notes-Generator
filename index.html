@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Notes Generator - Smart Notes & Quizzes</title>
+    <meta name="description" content="Generate comprehensive study notes, key points, interactive MCQ quizzes, and summaries for any topic instantly using Google Gemini AI.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Glow Effects -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header / Navigation -->
+        <header class="main-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <div>
+                    <h1>StudySpark</h1>
+                    <p class="subtitle">AI Study Notes Generator</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <!-- Settings Button for API Key -->
+                <button id="settings-toggle" class="icon-btn" title="API Settings" aria-label="API Settings">
+                    <i class="fa-solid fa-key"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- API Key Configuration Banner (Shown if key is missing) -->
+        <div id="api-warning-banner" class="warning-banner hidden">
+            <div class="banner-content">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Please set your Gemini API Key to start generating study notes.</span>
+            </div>
+            <button id="setup-key-btn" class="btn btn-sm btn-warning">Set Key</button>
+        </div>
+
+        <!-- Main Content Grid -->
+        <main class="main-content">
+            <!-- Topic Input Section -->
+            <section class="input-section glass-panel">
+                <h2>What do you want to learn today?</h2>
+                <p class="section-desc">Enter any topic, subject, or concept, and our AI will generate structured study materials, key points, and a self-assessment quiz.</p>
+                
+                <form id="generator-form" class="generator-form">
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="topic-input" placeholder="e.g., Photosynthesis, Quantum Computing, French Revolution..." required autocomplete="off">
+                    </div>
+                    <button type="submit" id="generate-btn" class="btn btn-primary">
+                        <span>Generate Notes</span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </form>
+
+                <!-- Suggestions / Tags -->
+                <div class="suggestions-container">
+                    <span class="suggestion-label">Try these:</span>
+                    <div class="suggestion-tags">
+                        <button class="tag-btn" type="button">Photosynthesis</button>
+                        <button class="tag-btn" type="button">Mitosis vs Meiosis</button>
+                        <button class="tag-btn" type="button">TCP/IP Model</button>
+                        <button class="tag-btn" type="button">French Revolution</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading / Skeleton Loader State -->
+            <section id="loading-state" class="loading-state hidden">
+                <div class="loader-container">
+                    <div class="spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h3>Crafting your study materials...</h3>
+                    <p>Generating short notes, summarizing key points, and designing an interactive quiz.</p>
+                </div>
+                
+                <!-- Skeleton Grid -->
+                <div class="skeleton-grid">
+                    <div class="skeleton-card glass-panel">
+                        <div class="skeleton-line skeleton-title"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                    <div class="skeleton-card glass-panel">
+                        <div class="skeleton-line skeleton-title"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section (Hidden initially) -->
+            <section id="results-state" class="results-state hidden">
+                <!-- Action bar for Results (Topic name, and Export/Print buttons) -->
+                <div class="results-header">
+                    <div class="results-title-area">
+                        <span class="badge">Generated Notes</span>
+                        <h2 id="current-topic-heading">Topic Name</h2>
+                    </div>
+                    <div class="results-actions">
+                        <button id="btn-copy-all" class="btn btn-secondary btn-icon" title="Copy Notes to Clipboard">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                        <button id="btn-print" class="btn btn-secondary btn-icon" title="Print Notes">
+                            <i class="fa-solid fa-print"></i> Print
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Layout for Study Cards -->
+                <div class="results-grid">
+                    <!-- 1. Short Notes Card -->
+                    <div class="result-card glass-panel" id="card-short-notes">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-book-open text-primary"></i>
+                                <h3>Short Notes</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="short-notes-content" class="markdown-body">
+                                <!-- Generated content will go here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Key Points Card -->
+                    <div class="result-card glass-panel" id="card-key-points">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-list-check text-success"></i>
+                                <h3>Key Points</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <ul id="key-points-list" class="points-list">
+                                <!-- Generated points will go here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 3. Summary Card -->
+                    <div class="result-card glass-panel" id="card-summary">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-compress text-warning"></i>
+                                <h3>Executive Summary</h3>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="summary-box">
+                                <p id="summary-content">
+                                    <!-- Generated summary will go here -->
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Interactive MCQ Quiz Card -->
+                    <div class="result-card glass-panel col-span-2" id="card-quiz">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-graduation-cap text-info"></i>
+                                <h3>Self-Assessment Quiz</h3>
+                            </div>
+                            <div class="quiz-score-badge hidden" id="quiz-score-badge">
+                                Score: <span id="current-score">0</span>/5
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="quiz-container" class="quiz-container">
+                                <!-- Quiz questions will be dynamically rendered here -->
+                            </div>
+                            <div class="quiz-footer">
+                                <button id="reset-quiz-btn" class="btn btn-secondary hidden">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset Quiz
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>&copy; 2026 StudySpark. Crafted for learners worldwide.</p>
+            <p class="api-attribution">Powered by Google Gemini 2.5 Flash</p>
+        </footer>
+    </div>
+
+    <!-- API Key Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-gears"></i> Gemini API Settings</h3>
+                <button id="close-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>To generate study materials, you need a Gemini API Key. Your key is stored securely in your browser's <strong>localStorage</strong> and is never sent to any external server except Google's Gemini API directly.</p>
+                
+                <div class="form-group">
+                    <label for="api-key-input">Gemini API Key</label>
+                    <div class="api-input-wrapper">
+                        <input type="password" id="api-key-input" placeholder="AIzaSy...">
+                        <button type="button" id="toggle-key-visibility" class="visibility-btn">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="help-text">
+                        Don't have a key? 
+                        <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Get a free Gemini API Key from Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-settings" class="btn btn-secondary">Cancel</button>
+                <button id="save-settings" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
